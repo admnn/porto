@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARSIP.KARYA — Katalog Desain</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Instrument Serif"', 'serif'],
+                    },
+                    colors: {
+                        obsidian: '#0A0A0B',
+                        charcoal: '#131316',
+                        slate: '#1E1E22',
+                        champagne: '#E5D5B7',
+                        goldDark: '#9A7B4F',
+                        ivory: '#F5F4F0',
+                        muted: '#8A8A93'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(138, 138, 147, 0.35); border-radius: 9999px; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .work-card { transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+        .work-card-img { transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1); }
+        .work-card:hover .work-card-img { transform: scale(1.03); }
+
+        .modal-backdrop { transition: opacity 0.3s ease; }
+        .modal-panel { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease; }
+    </style>
+</head>
+<body class="bg-white dark:bg-obsidian text-zinc-900 dark:text-ivory font-sans antialiased selection:bg-goldDark selection:text-white dark:selection:bg-champagne dark:selection:text-obsidian overflow-x-hidden transition-colors duration-500">
+
+    <!-- Minimal Top Bar -->
+    <header class="fixed top-0 inset-x-0 z-40 backdrop-blur-md bg-white/80 dark:bg-obsidian/80 border-b border-zinc-200/80 dark:border-white/[0.06] transition-colors duration-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+            <!-- Tombol Rahasia Disamarkan pada Brand Title -->
+            <button id="secret-trigger" type="button" class="group flex items-center gap-3 focus:outline-none text-left select-none cursor-pointer" title="">
+                <span class="w-2.5 h-2.5 rounded-full bg-goldDark dark:bg-champagne group-hover:scale-110 transition-transform duration-300"></span>
+                <span id="brand-display" class="text-sm sm:text-base font-medium tracking-tight text-zinc-900 dark:text-ivory">ARSIP<span class="text-zinc-400 dark:text-muted font-light">.KARYA</span></span>
+            </button>
+
+            <!-- Status & Theme Indicator -->
+            <div class="flex items-center gap-3 sm:gap-5">
+                <button id="theme-toggle-btn" type="button" onclick="toggleManualTheme()" class="px-3 py-1.5 rounded-full text-[11px] bg-zinc-100 dark:bg-charcoal text-zinc-600 dark:text-muted border border-zinc-200 dark:border-white/[0.06] hover:border-zinc-400 dark:hover:border-white/20 transition-colors">
+                    <span id="theme-label">Mode Otomatis</span>
+                </button>
+                <div class="hidden sm:flex items-center gap-2 text-xs text-zinc-500 dark:text-muted">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span id="location-display">Serang, Indonesia</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Gallery -->
+    <main class="pt-24 sm:pt-32 pb-20 max-w-7xl mx-auto px-4 sm:px-8">
+        <section class="mb-10 sm:mb-14">
+            <div class="border-b border-zinc-200 dark:border-white/[0.08] pb-6 sm:pb-10">
+                <h1 id="hero-title-display" class="font-serif text-4xl sm:text-6xl lg:text-7xl font-normal leading-[1.08] tracking-tight text-zinc-900 dark:text-ivory max-w-3xl">
+                    Katalog Karya <span class="italic text-goldDark dark:text-champagne">&amp;</span> Identitas Visual.
+                </h1>
+            </div>
+
+            <!-- Interactive Filter Pills -->
+            <div class="pt-5 sm:pt-7 flex items-center justify-between flex-wrap gap-4">
+                <div id="filter-container" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar w-full sm:w-auto">
+                    <button data-filter="all" class="filter-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 bg-zinc-900 text-white dark:bg-champagne dark:text-obsidian whitespace-nowrap">
+                        Semua Karya <span class="ml-1 opacity-70 text-[11px]" id="count-all">00</span>
+                    </button>
+                    <button data-filter="logo" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 bg-zinc-100 text-zinc-600 hover:text-zinc-900 dark:bg-charcoal dark:text-muted dark:hover:text-ivory border border-zinc-200/80 dark:border-white/[0.06] whitespace-nowrap">
+                        Logo &amp; Identitas
+                    </button>
+                    <button data-filter="packaging" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 bg-zinc-100 text-zinc-600 hover:text-zinc-900 dark:bg-charcoal dark:text-muted dark:hover:text-ivory border border-zinc-200/80 dark:border-white/[0.06] whitespace-nowrap">
+                        Kemasan
+                    </button>
+                    <button data-filter="social" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 bg-zinc-100 text-zinc-600 hover:text-zinc-900 dark:bg-charcoal dark:text-muted dark:hover:text-ivory border border-zinc-200/80 dark:border-white/[0.06] whitespace-nowrap">
+                        Konten &amp; Kampanye
+                    </button>
+                </div>
+
+                <div class="hidden lg:flex items-center gap-2 text-xs text-zinc-500 dark:text-muted">
+                    <span>Tata Letak:</span>
+                    <button id="view-2col" onclick="setGridCols(2)" class="px-3 py-1.5 rounded-full bg-zinc-200 text-zinc-900 dark:bg-slate dark:text-ivory transition-colors">Besar (2)</button>
+                    <button id="view-3col" onclick="setGridCols(3)" class="px-3 py-1.5 rounded-full hover:bg-zinc-100 dark:hover:bg-slate/50 transition-colors">Katalog (3)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Portfolio Grid -->
+        <section id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-9">
+            <!-- Diisi otomatis dari Cloud / Karya Bawaan -->
+        </section>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="border-t border-zinc-200 dark:border-white/[0.08] py-8 bg-zinc-50 dark:bg-charcoal/40 transition-colors duration-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 dark:text-muted">
+            <span id="footer-brand-display">ARSIP.KARYA &mdash; Portofolio Desain Grafis</span>
+            <span id="footer-loc-display">Serang, Banten &bull; 2026</span>
+        </div>
+    </footer>
+
+    <!-- Modal 1: Detail Karya Popup -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
+        <div id="modal-backdrop" onclick="closeProjectModal()" class="modal-backdrop fixed inset-0 bg-black/75 dark:bg-obsidian/90 backdrop-blur-md opacity-0"></div>
+        
+        <div id="modal-panel" class="modal-panel relative z-10 w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-white dark:bg-charcoal border border-zinc-200 dark:border-white/[0.1] rounded-3xl shadow-2xl opacity-0 translate-y-4">
+            <div class="sticky top-0 z-20 flex items-center justify-between px-5 sm:px-8 py-4 bg-white/90 dark:bg-charcoal/90 backdrop-blur-md border-b border-zinc-200 dark:border-white/[0.06]">
+                <div class="flex items-center gap-3">
+                    <span id="modal-category-badge" class="px-3 py-1 rounded-full text-[11px] uppercase tracking-wider bg-zinc-100 dark:bg-white/[0.06] text-goldDark dark:text-champagne font-medium">Kategori</span>
+                    <span id="modal-year" class="text-xs text-zinc-500 dark:text-muted">2026</span>
+                </div>
+                <button onclick="closeProjectModal()" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-100 dark:bg-white/[0.06] hover:bg-zinc-900 hover:text-white dark:hover:bg-ivory dark:hover:text-obsidian text-xs text-zinc-800 dark:text-ivory transition-colors">
+                    <span>Tutup</span>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-8">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 sm:mb-8">
+                    <h2 id="modal-title" class="font-serif text-3xl sm:text-5xl text-zinc-900 dark:text-ivory leading-tight">Judul Karya</h2>
+                    <div class="grid grid-cols-2 gap-4 sm:gap-6 p-3.5 sm:p-4 rounded-2xl bg-zinc-50 dark:bg-obsidian/50 border border-zinc-200/80 dark:border-white/[0.05]">
+                        <div>
+                            <span class="block text-[10px] uppercase tracking-widest text-zinc-400 dark:text-muted mb-0.5">Klien</span>
+                            <span id="modal-client" class="text-xs sm:text-sm text-zinc-900 dark:text-ivory font-medium">Nama Klien</span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] uppercase tracking-widest text-zinc-400 dark:text-muted mb-0.5">Lingkup</span>
+                            <span id="modal-deliverables" class="text-xs sm:text-sm text-goldDark dark:text-champagne font-medium">Identitas</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Multi-Image Slider Stage -->
+                <div id="modal-visual-stage" class="relative w-full rounded-2xl overflow-hidden border border-zinc-200 dark:border-white/[0.08] mb-3 bg-zinc-100 dark:bg-obsidian flex items-center justify-center select-none group">
+                </div>
+                <div id="modal-thumbnails" class="flex items-center gap-2.5 overflow-x-auto pb-2 mb-5 no-scrollbar"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="md:col-span-2 p-5 rounded-2xl bg-zinc-50 dark:bg-obsidian/40 border border-zinc-200/80 dark:border-white/[0.05]">
+                        <h4 class="text-xs uppercase tracking-widest text-goldDark dark:text-champagne mb-2 font-medium">Deskripsi Karya</h4>
+                        <p id="modal-story" class="text-sm text-zinc-600 dark:text-muted leading-relaxed">Penjelasan karya.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-zinc-50 dark:bg-obsidian/40 border border-zinc-200/80 dark:border-white/[0.05] flex flex-col justify-between">
+                        <h4 class="text-xs uppercase tracking-widest text-goldDark dark:text-champagne mb-3 font-medium">Palet Warna</h4>
+                        <div id="modal-swatches" class="flex items-center gap-3 flex-wrap"></div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-5 border-t border-zinc-200 dark:border-white/[0.06] flex items-center justify-between">
+                    <button id="modal-prev-btn" class="text-xs sm:text-sm text-zinc-500 dark:text-muted hover:text-zinc-900 dark:hover:text-ivory transition-colors py-1">&larr; Sebelumnya</button>
+                    <span id="modal-counter" class="text-xs font-mono text-zinc-400 dark:text-muted">01 / 06</span>
+                    <button id="modal-next-btn" class="text-xs sm:text-sm text-zinc-500 dark:text-muted hover:text-zinc-900 dark:hover:text-ivory transition-colors py-1">Berikutnya &rarr;</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Gerbang Password Rahasia -->
+    <div id="password-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="closePasswordModal()" class="fixed inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="relative z-10 w-full max-w-sm bg-white dark:bg-charcoal border border-zinc-200 dark:border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <span class="text-xs uppercase tracking-widest text-goldDark dark:text-champagne font-medium">Akses Pengelola</span>
+                <button onclick="closePasswordModal()" class="text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-ivory">Tutup</button>
+            </div>
+            <form id="password-form" class="space-y-4">
+                <div>
+                    <input type="password" id="secret-pass-input" inputmode="numeric" placeholder="Masukkan sandi..." class="w-full px-4 py-3 rounded-xl bg-zinc-100 dark:bg-obsidian border border-zinc-200 dark:border-white/10 text-sm text-zinc-900 dark:text-ivory focus:outline-none focus:border-goldDark dark:focus:border-champagne tracking-widest" required>
+                    <p id="pass-error" class="hidden text-xs text-rose-500 mt-2">Sandi salah. Silakan coba lagi.</p>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-zinc-900 dark:bg-champagne text-white dark:text-obsidian text-xs font-medium uppercase tracking-wider hover:opacity-90 transition-opacity">
+                    Masuk Konfigurasi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Panel Konfigurasi & Upload Cloud -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
+        <div onclick="closeAdminModal()" class="fixed inset-0 bg-black/80 backdrop-blur-md"></div>
+        <div class="relative z-10 w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-white dark:bg-charcoal border border-zinc-200 dark:border-white/10 rounded-3xl shadow-2xl">
+            
+            <!-- Header Admin -->
+            <div class="sticky top-0 z-20 flex items-center justify-between px-5 sm:px-8 py-4 bg-white/95 dark:bg-charcoal/95 backdrop-blur-md border-b border-zinc-200 dark:border-white/[0.08]">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span class="text-xs sm:text-sm font-medium text-zinc-900 dark:text-ivory">Konfigurasi &amp; Upload Karya</span>
+                </div>
+                <button onclick="closeAdminModal()" class="px-3.5 py-1.5 rounded-full bg-zinc-100 dark:bg-white/[0.06] text-xs text-zinc-800 dark:text-ivory hover:bg-zinc-900 hover:text-white dark:hover:bg-ivory dark:hover:text-obsidian transition-colors">
+                    Selesai
+                </button>
+            </div>
+
+            <!-- Tabs Admin -->
+            <div class="px-5 sm:px-8 pt-4 border-b border-zinc-200 dark:border-white/[0.06] flex gap-4">
+                <button type="button" onclick="switchAdminTab('upload')" id="tab-btn-upload" class="pb-3 text-xs sm:text-sm font-medium border-b-2 border-zinc-900 dark:border-champagne text-zinc-900 dark:text-ivory">
+                    Upload Karya Baru
+                </button>
+                <button type="button" onclick="switchAdminTab('manage')" id="tab-btn-manage" class="pb-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-zinc-500 dark:text-muted hover:text-zinc-900 dark:hover:text-ivory">
+                    Daftar Karya Cloud (<span id="cloud-count-badge">0</span>)
+                </button>
+                <button type="button" onclick="switchAdminTab('config')" id="tab-btn-config" class="pb-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-zinc-500 dark:text-muted hover:text-zinc-900 dark:hover:text-ivory">
+                    Pengaturan Web
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-8">
+                <!-- Notification Toast inside Admin -->
+                <div id="admin-toast" class="hidden mb-5 px-4 py-3 rounded-xl text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"></div>
+
+                <!-- TAB 1: UPLOAD KARYA -->
+                <form id="upload-work-form" class="space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Area Upload Multi-Gambar -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="block text-xs font-medium text-zinc-700 dark:text-ivory">Gambar Karya (Bisa Pilih Banyak Foto)</label>
+                                <span id="selected-images-count" class="text-[11px] text-goldDark dark:text-champagne font-medium">0 foto dipilih</span>
+                            </div>
+                            <label for="work-image-input" class="flex flex-col items-center justify-center w-full min-h-[13rem] rounded-2xl border-2 border-dashed border-zinc-300 dark:border-white/15 bg-zinc-50 dark:bg-obsidian/50 hover:border-goldDark dark:hover:border-champagne cursor-pointer overflow-hidden relative transition-colors p-3">
+                                <div id="multi-preview-grid" class="hidden grid-cols-3 gap-2 w-full"></div>
+                                <div id="upload-placeholder" class="text-center p-4">
+                                    <span class="block text-xs font-medium text-zinc-700 dark:text-ivory mb-1">Pilih atau Ketuk untuk Upload Foto</span>
+                                    <span class="block text-[11px] text-zinc-400 dark:text-muted">Bisa pilih beberapa foto sekaligus (JPG, PNG, WEBP)</span>
+                                </div>
+                                <input type="file" id="work-image-input" accept="image/*" multiple class="hidden">
+                            </label>
+                            <button type="button" id="clear-selected-images-btn" onclick="clearSelectedImages()" class="hidden mt-2 text-[11px] text-rose-500 hover:underline">
+                                Hapus semua foto terpilih
+                            </button>
+                        </div>
+
+                        <!-- Detail Metadata -->
+                        <div class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs text-zinc-600 dark:text-muted mb-1">Judul Karya</label>
+                                <input type="text" id="work-title" placeholder="Contoh: KOPI SENJA BRANDING" required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-white/10 text-xs sm:text-sm text-zinc-900 dark:text-ivory focus:outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs text-zinc-600 dark:text-muted mb-1">Kategori</label>
+                                    <select id="work-category" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-white/10 text-xs sm:text-sm text-zinc-900 dark:text-ivory focus:outline-none">
+                                        <option value="logo">Logo &amp; Identitas</option>
+                                        <option value="packaging">Kemasan</option>
+                                        <option value="social">Konten &amp; Kampanye</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-zinc-600 dark:text-muted mb-1">Tahun</label>
+                                    <input type="text" id="work-year" value="2026" required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-white/10 text-xs sm:text-sm text-zinc-900 dark:text-ivory focus:outline-none">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs text-zinc-600 dark:text-muted mb-1">Nama Klien</label>
+                                    <input type="text" id="work-client" placeholder="Contoh: PT Maju Bersama" required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-white/10 text-xs sm:text-sm text-zinc-900 dark:text-ivory focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-zinc-600 dark:text-muted mb-1">Lingkup Kerja</label>
+                                    <input type="text" id="work-deliverables" placeholder="Logo, Kemasan" required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-white/10 text-xs sm:text-sm text-zinc-900 dark:text-ivory focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-zinc-600 dark:text-muted mb-1">Deskripsi Konsep Karya</label>
+                        <textarea id="work-story" rows="3" placeholder="Ceritakan filosofi desain, warna, dan tujuan pembuatan karya ini..." required class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-white/10 text-xs sm:text-sm text-zinc-900 dark:text-ivory focus:outline-none"></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-zinc-600 dark:text-muted">Palet Warna:</span>
+                            <input type="color" id="color-1" value="#141210" class="w-8 h-8 rounded-lg cursor-pointer border-0 bg-transparent">
+                            <input type="color" id="color-2" value="#D4AF37" class="w-8 h-8 rounded-lg cursor-pointer border-0 bg-transparent">
+                            <input type="color" id="color-3" value="#F5F4F0" class="w-8 h-8 rounded-lg cursor-pointer border-0 bg-transparent">
+                        </div>
+
+                        <button type="submit" id="submit-work-btn" class="px-6 py-3 rounded-xl bg-zinc-900 dark:bg-champagne text-white dark:text-obsidian text-xs font-medium uppercase tracking-wider hover:opacity-90 transition-opacity">
+                            Simpan ke Cloud Online
+                        </button>
+                    </div>
+                </form>
+
+                <!-- TAB 2: KELOLA KARYA TERSIMPAN -->
+                <div id="admin-tab-manage" class="hidden space-y-3">
+                    <div id="cloud-works-list" class="divide-y divide-zinc-200 dark:divide-white/[0.06]">
+                        <!-- Daftar karya cloud -->
+                    </div>
+                </div>
+
+                <!-- TAB 3: PENGATURAN UMUM WEBSITE -->
+                <form id="site-config-form" class="hidden space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-zinc-600 dark:text-muted mb-1">Nama Brand / Studio (Pojok Kiri Atas)</label>
+                            <input type="text" id="cfg-brand" value="ARSIP.KARYA" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-white/10 text-xs sm:text-sm text-zinc-900 dark:text-ivory">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-zinc-600 dark:text-muted mb-1">Lokasi</label>
+                            <input type="text" id="cfg-location" value="Serang, Indonesia" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-white/10 text-xs sm:text-sm text-zinc-900 dark:text-ivory">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-600 dark:text-muted mb-1">Judul Utama Halaman</label>
+                        <input type="text" id="cfg-hero" value="Katalog Karya & Identitas Visual." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-white/10 text-xs sm:text-sm text-zinc-900 dark:text-ivory">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-600 dark:text-muted mb-1">Tema Tampilan</label>
+                        <select id="cfg-theme-mode" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-white/10 text-xs sm:text-sm text-zinc-900 dark:text-ivory">
+                            <option value="auto">Otomatis (Pagi/Siang Terang, Malam Gelap)</option>
+                            <option value="light">Selalu Terang (Putih)</option>
+                            <option value="dark">Selalu Gelap</option>
+                        </select>
+                    </div>
+                    <div class="pt-2">
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-zinc-900 dark:bg-champagne text-white dark:text-obsidian text-xs font-medium uppercase tracking-wider">
+                            Simpan Pengaturan ke Cloud
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Cloud Integration & Lightweight App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // KONFIGURASI FIREBASE MILIKMU (SIAP DEPLOY GITHUB & VERCEL)
+        // =========================================================================
+        const MANUAL_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDAsAAuhk9YK8XoKels8nvf2M8OkuS6qZg",
+            authDomain: "arsip-karya.firebaseapp.com",
+            projectId: "arsip-karya",
+            storageBucket: "arsip-karya.firebasestorage.app",
+            messagingSenderId: "446434362810",
+            appId: "1:446434362810:web:cbc1308325fcccce218983",
+            measurementId: "G-QF78PC893Z"
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'arsip-karya';
+        const isPreviewEnv = typeof __firebase_config !== 'undefined';
+        const firebaseConfig = isPreviewEnv
+            ? JSON.parse(__firebase_config)
+            : MANUAL_FIREBASE_CONFIG;
+
+        let db = null;
+        let auth = null;
+        let analytics = null;
+        let currentUser = null;
+        let cloudWorks = [];
+        let activeFilter = 'all';
+        let currentModalIndex = 0;
+        let currentSlideIndex = 0;
+        let compressedImagesBase64 = [];
+
+        let siteConfig = {
+            brand: 'ARSIP.KARYA',
+            location: 'Serang, Indonesia',
+            hero: 'Katalog Karya & Identitas Visual.',
+            themeMode: 'auto'
+        };
+
+        // =========================================================================
+        // 1. AUTO THEME (PAGI/SIANG TERANG, MALAM GELAP)
+        // =========================================================================
+        function applyTheme() {
+            const mode = siteConfig.themeMode || 'auto';
+            const htmlEl = document.documentElement;
+            const labelEl = document.getElementById('theme-label');
+
+            if (mode === 'light') {
+                htmlEl.classList.remove('dark');
+                if (labelEl) labelEl.textContent = 'Tema Terang';
+            } else if (mode === 'dark') {
+                htmlEl.classList.add('dark');
+                if (labelEl) labelEl.textContent = 'Tema Gelap';
+            } else {
+                const hour = new Date().getHours();
+                const isDaytime = hour >= 6 && hour < 18;
+                if (isDaytime) {
+                    htmlEl.classList.remove('dark');
+                    if (labelEl) labelEl.textContent = 'Siang (Terang)';
+                } else {
+                    htmlEl.classList.add('dark');
+                    if (labelEl) labelEl.textContent = 'Malam (Gelap)';
+                }
+            }
+        }
+
+        window.toggleManualTheme = function() {
+            const order = ['auto', 'light', 'dark'];
+            const nextIdx = (order.indexOf(siteConfig.themeMode) + 1) % order.length;
+            siteConfig.themeMode = order[nextIdx];
+            applyTheme();
+        };
+
+        applyTheme();
+        setInterval(applyTheme, 60000);
+
+        // =========================================================================
+        // 2. CLOUD INITIALIZATION & REAL-TIME SYNC
+        // =========================================================================
+        async function initCloud() {
+            if (!firebaseConfig || !firebaseConfig.apiKey) {
+                renderPortfolio();
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                if (!isPreviewEnv && firebaseConfig.measurementId) {
+                    isSupported().then((supported) => {
+                        if (supported) {
+                            analytics = getAnalytics(app);
+                        }
+                    }).catch(() => {});
+                }
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (currentUser && db) {
+                    const worksRef = collection(db, 'artifacts', appId, 'public', 'data', 'portfolio_works');
+                    onSnapshot(worksRef, (snapshot) => {
+                        const items = [];
+                        snapshot.forEach((docSnap) => {
+                            items.push({ id: docSnap.id, ...docSnap.data() });
+                        });
+                        items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        cloudWorks = items;
+                        renderPortfolio();
+                        renderCloudManageList();
+                    }, (err) => {
+                        console.warn('Gagal memuat koleksi karya:', err);
+                        renderPortfolio();
+                    });
+
+                    const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'site_settings', 'main');
+                    onSnapshot(configRef, (docSnap) => {
+                        if (docSnap.exists()) {
+                            siteConfig = { ...siteConfig, ...docSnap.data() };
+                            applySiteConfigToUI();
+                            applyTheme();
+                        }
+                    }, (err) => {
+                        console.warn('Gagal memuat pengaturan:', err);
+                    });
+                }
+            } catch (error) {
+                console.warn('Mode lokal aktif:', error);
+                renderPortfolio();
+            }
+        }
+
+        function applySiteConfigToUI() {
+            const brandEl = document.getElementById('brand-display');
+            if (brandEl && siteConfig.brand) {
+                const parts = siteConfig.brand.split('.');
+                if (parts.length > 1) {
+                    brandEl.innerHTML = `${escapeHtml(parts[0])}<span class="text-zinc-400 dark:text-muted font-light">.${escapeHtml(parts.slice(1).join('.'))}</span>`;
+                } else {
+                    brandEl.textContent = siteConfig.brand;
+                }
+            }
+            const locEl = document.getElementById('location-display');
+            if (locEl) locEl.textContent = siteConfig.location || 'Serang, Indonesia';
+
+            const heroEl = document.getElementById('hero-title-display');
+            if (heroEl && siteConfig.hero) {
+                heroEl.innerHTML = escapeHtml(siteConfig.hero).replace('&amp;', '<span class="italic text-goldDark dark:text-champagne">&amp;</span>');
+            }
+
+            const fBrand = document.getElementById('footer-brand-display');
+            if (fBrand) fBrand.innerHTML = `${escapeHtml(siteConfig.brand || 'ARSIP.KARYA')} &mdash; Portofolio Desain Grafis`;
+
+            const fLoc = document.getElementById('footer-loc-display');
+            if (fLoc) fLoc.innerHTML = `${escapeHtml(siteConfig.location || 'Serang, Banten')} &bull; 2026`;
+
+            const cfgBrandInput = document.getElementById('cfg-brand');
+            const cfgLocInput = document.getElementById('cfg-location');
+            const cfgHeroInput = document.getElementById('cfg-hero');
+            const cfgThemeInput = document.getElementById('cfg-theme-mode');
+            if (cfgBrandInput) cfgBrandInput.value = siteConfig.brand || '';
+            if (cfgLocInput) cfgLocInput.value = siteConfig.location || '';
+            if (cfgHeroInput) cfgHeroInput.value = siteConfig.hero || '';
+            if (cfgThemeInput) cfgThemeInput.value = siteConfig.themeMode || 'auto';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // =========================================================================
+        // 3. LIGHTWEIGHT MULTI-IMAGE COMPRESSION
+        // =========================================================================
+        function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function updateMultiUploadPreview() {
+            const gridEl = document.getElementById('multi-preview-grid');
+            const placeholderEl = document.getElementById('upload-placeholder');
+            const countEl = document.getElementById('selected-images-count');
+            const clearBtn = document.getElementById('clear-selected-images-btn');
+
+            countEl.textContent = `${compressedImagesBase64.length} foto dipilih`;
+
+            if (compressedImagesBase64.length > 0) {
+                placeholderEl.classList.add('hidden');
+                gridEl.classList.remove('hidden');
+                gridEl.classList.add('grid');
+                clearBtn.classList.remove('hidden');
+
+                gridEl.innerHTML = compressedImagesBase64.map((src, idx) => `
+                    <div class="relative aspect-square rounded-xl overflow-hidden border border-zinc-200 dark:border-white/10 group">
+                        <img src="${src}" class="w-full h-full object-cover" alt="Preview ${idx + 1}">
+                        <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-white text-[9px]">#${idx + 1}</span>
+                    </div>
+                `).join('');
+            } else {
+                placeholderEl.classList.remove('hidden');
+                gridEl.classList.add('hidden');
+                gridEl.classList.remove('grid');
+                gridEl.innerHTML = '';
+                clearBtn.classList.add('hidden');
+            }
+        }
+
+        window.clearSelectedImages = function() {
+            compressedImagesBase64 = [];
+            document.getElementById('work-image-input').value = '';
+            updateMultiUploadPreview();
+        };
+
+        document.getElementById('work-image-input').addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+
+            const maxAllowed = 6;
+            const selectedFiles = files.slice(0, maxAllowed);
+            if (files.length > maxAllowed) {
+                showAdminToast(`Maksimal ${maxAllowed} foto per karya agar penyimpanan tetap ringan.`, true);
+            }
+
+            try {
+                const quality = selectedFiles.length > 3 ? 0.62 : 0.72;
+                const widthLimit = selectedFiles.length > 3 ? 850 : 1000;
+                const results = await Promise.all(
+                    selectedFiles.map(file => compressImageFile(file, widthLimit, quality))
+                );
+                compressedImagesBase64 = [...compressedImagesBase64, ...results].slice(0, maxAllowed);
+                updateMultiUploadPreview();
+            } catch (err) {
+                showAdminToast('Gagal memproses gambar. Coba file lain.', true);
+            }
+        });
+
+        // =========================================================================
+        // 4. GALLERY RENDERING & FILTERING
+        // =========================================================================
+        function getAllWorks() {
+            return cloudWorks;
+        }
+
+        function getWorkImages(work) {
+            if (Array.isArray(work.images) && work.images.length > 0) {
+                return work.images;
+            }
+            if (work.image) {
+                return [work.image];
+            }
+            return [];
+        }
+
+        function renderPortfolio(filter = activeFilter) {
+            const grid = document.getElementById('portfolio-grid');
+            const allWorks = getAllWorks();
+            const countAllEl = document.getElementById('count-all');
+            if (countAllEl) {
+                countAllEl.textContent = allWorks.length < 10 ? `0${allWorks.length}` : allWorks.length;
+            }
+
+            const filtered = filter === 'all' ? allWorks : allWorks.filter(w => w.category === filter);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-20 text-center border border-dashed border-zinc-200 dark:border-white/10 rounded-3xl">
+                        <p class="font-serif text-2xl sm:text-3xl text-zinc-400 dark:text-muted mb-2">Belum ada karya yang ditampilkan.</p>
+                        <p class="text-xs text-zinc-400 dark:text-muted/70">Katalog siap diisi dengan karya terbaru.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((work) => {
+                const globalIndex = allWorks.findIndex(w => w.id === work.id);
+                const images = getWorkImages(work);
+                const coverImg = images[0] || '';
+                const slideBadge = images.length > 1
+                    ? `<span class="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[10px] font-medium">${images.length} Slide</span>`
+                    : '';
+
+                return `
+                    <article onclick="openProjectModal(${globalIndex})" class="work-card group cursor-pointer rounded-3xl overflow-hidden bg-zinc-50 dark:bg-charcoal border border-zinc-200/80 dark:border-white/[0.06] hover:border-zinc-400 dark:hover:border-champagne/40 transition-colors">
+                        <div class="relative aspect-[4/3] w-full overflow-hidden bg-zinc-100 dark:bg-obsidian">
+                            <img src="${coverImg}" alt="${escapeHtml(work.title)}" loading="lazy" class="work-card-img w-full h-full object-cover">
+                            <div class="absolute top-3.5 right-3.5 flex items-center gap-2">
+                                ${slideBadge}
+                                <span class="px-3 py-1 rounded-full bg-white/85 dark:bg-obsidian/80 backdrop-blur-md text-[10px] font-medium uppercase tracking-wider text-zinc-800 dark:text-ivory border border-zinc-200/50 dark:border-white/10">
+                                    ${escapeHtml(work.categoryLabel || work.category)}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="p-5 sm:p-6 flex items-center justify-between gap-4">
+                            <div>
+                                <h3 class="font-serif text-xl sm:text-2xl text-zinc-900 dark:text-ivory group-hover:text-goldDark dark:group-hover:text-champagne transition-colors">
+                                    ${escapeHtml(work.title)}
+                                </h3>
+                                <p class="text-xs text-zinc-500 dark:text-muted mt-0.5">${escapeHtml(work.client)} &bull; ${escapeHtml(work.year)}</p>
+                            </div>
+                            <span class="w-9 h-9 rounded-full border border-zinc-200 dark:border-white/10 flex items-center justify-center text-zinc-500 dark:text-muted group-hover:bg-zinc-900 group-hover:text-white dark:group-hover:bg-champagne dark:group-hover:text-obsidian transition-colors shrink-0">
+                                &nearr;
+                            </span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-zinc-900', 'text-white', 'dark:bg-champagne', 'dark:text-obsidian');
+                    b.classList.add('bg-zinc-100', 'text-zinc-600', 'dark:bg-charcoal', 'dark:text-muted');
+                });
+                btn.classList.remove('bg-zinc-100', 'text-zinc-600', 'dark:bg-charcoal', 'dark:text-muted');
+                btn.classList.add('bg-zinc-900', 'text-white', 'dark:bg-champagne', 'dark:text-obsidian');
+                activeFilter = btn.dataset.filter;
+                renderPortfolio(activeFilter);
+            });
+        });
+
+        window.setGridCols = function(cols) {
+            const grid = document.getElementById('portfolio-grid');
+            const btn2 = document.getElementById('view-2col');
+            const btn3 = document.getElementById('view-3col');
+            if (cols === 3) {
+                grid.classList.remove('sm:grid-cols-2');
+                grid.classList.add('sm:grid-cols-2', 'lg:grid-cols-3');
+                btn3.classList.add('bg-zinc-200', 'text-zinc-900', 'dark:bg-slate', 'dark:text-ivory');
+                btn2.classList.remove('bg-zinc-200', 'text-zinc-900', 'dark:bg-slate', 'dark:text-ivory');
+            } else {
+                grid.classList.remove('lg:grid-cols-3');
+                grid.classList.add('sm:grid-cols-2');
+                btn2.classList.add('bg-zinc-200', 'text-zinc-900', 'dark:bg-slate', 'dark:text-ivory');
+                btn3.classList.remove('bg-zinc-200', 'text-zinc-900', 'dark:bg-slate', 'dark:text-ivory');
+            }
+        };
+
+        // =========================================================================
+        // 5. PROJECT DETAIL MODAL & MULTI-IMAGE SLIDER
+        // =========================================================================
+        function renderModalSlider(images, title) {
+            const stageEl = document.getElementById('modal-visual-stage');
+            const thumbsEl = document.getElementById('modal-thumbnails');
+
+            if (!images.length) {
+                stageEl.innerHTML = '';
+                thumbsEl.innerHTML = '';
+                return;
+            }
+
+            if (currentSlideIndex >= images.length) currentSlideIndex = 0;
+            if (currentSlideIndex < 0) currentSlideIndex = images.length - 1;
+
+            const hasMultiple = images.length > 1;
+
+            stageEl.innerHTML = `
+                <img src="${images[currentSlideIndex]}" alt="${escapeHtml(title)} - ${currentSlideIndex + 1}" class="w-full max-h-[68vh] object-contain transition-opacity duration-300">
+                ${hasMultiple ? `
+                    <button type="button" onclick="changeSlide(-1)" aria-label="Foto sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 dark:bg-obsidian/80 text-zinc-900 dark:text-ivory border border-zinc-200/70 dark:border-white/15 flex items-center justify-center shadow-lg hover:scale-105 transition-transform">
+                        &larr;
+                    </button>
+                    <button type="button" onclick="changeSlide(1)" aria-label="Foto berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 dark:bg-obsidian/80 text-zinc-900 dark:text-ivory border border-zinc-200/70 dark:border-white/15 flex items-center justify-center shadow-lg hover:scale-105 transition-transform">
+                        &rarr;
+                    </button>
+                    <div class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md text-white text-[11px] font-mono">
+                        ${currentSlideIndex + 1} / ${images.length}
+                    </div>
+                ` : ''}
+            `;
+
+            if (hasMultiple) {
+                thumbsEl.innerHTML = images.map((src, idx) => `
+                    <button type="button" onclick="goToSlide(${idx})" class="relative w-16 h-12 sm:w-20 sm:h-14 rounded-xl overflow-hidden border-2 transition-all shrink-0 ${idx === currentSlideIndex ? 'border-goldDark dark:border-champagne scale-100 opacity-100' : 'border-transparent opacity-50 hover:opacity-80'}">
+                        <img src="${src}" class="w-full h-full object-cover" alt="Thumbnail ${idx + 1}">
+                    </button>
+                `).join('');
+            } else {
+                thumbsEl.innerHTML = '';
+            }
+        }
+
+        window.changeSlide = function(step) {
+            const allWorks = getAllWorks();
+            const work = allWorks[currentModalIndex];
+            if (!work) return;
+            const images = getWorkImages(work);
+            if (images.length <= 1) return;
+            currentSlideIndex = (currentSlideIndex + step + images.length) % images.length;
+            renderModalSlider(images, work.title);
+        };
+
+        window.goToSlide = function(idx) {
+            const allWorks = getAllWorks();
+            const work = allWorks[currentModalIndex];
+            if (!work) return;
+            const images = getWorkImages(work);
+            currentSlideIndex = idx;
+            renderModalSlider(images, work.title);
+        };
+
+        // Touch swipe support on slider stage
+        let touchStartX = 0;
+        const visualStageEl = document.getElementById('modal-visual-stage');
+        visualStageEl.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        visualStageEl.addEventListener('touchend', (e) => {
+            const diff = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(diff) > 40) {
+                window.changeSlide(diff < 0 ? 1 : -1);
+            }
+        }, { passive: true });
+
+        window.openProjectModal = function(index) {
+            const allWorks = getAllWorks();
+            if (!allWorks[index]) return;
+            currentModalIndex = index;
+            currentSlideIndex = 0;
+            const work = allWorks[index];
+            const images = getWorkImages(work);
+
+            document.getElementById('modal-category-badge').textContent = work.categoryLabel || work.category;
+            document.getElementById('modal-year').textContent = work.year;
+            document.getElementById('modal-title').textContent = work.title;
+            document.getElementById('modal-client').textContent = work.client;
+            document.getElementById('modal-deliverables').textContent = work.deliverables;
+            document.getElementById('modal-story').textContent = work.story;
+
+            renderModalSlider(images, work.title);
+
+            const colors = Array.isArray(work.colors) ? work.colors : ['#141210', '#D4AF37', '#F5F4F0'];
+            document.getElementById('modal-swatches').innerHTML = colors.map(hex => `
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full border border-black/15 dark:border-white/20 shadow-sm" style="background-color: ${escapeHtml(hex)}"></span>
+                    <span class="text-[11px] font-mono text-zinc-500 dark:text-muted uppercase">${escapeHtml(hex)}</span>
+                </div>
+            `).join('');
+
+            const currentNum = index + 1 < 10 ? `0${index + 1}` : index + 1;
+            const totalNum = allWorks.length < 10 ? `0${allWorks.length}` : allWorks.length;
+            document.getElementById('modal-counter').textContent = `${currentNum} / ${totalNum}`;
+
+            const modal = document.getElementById('project-modal');
+            const backdrop = document.getElementById('modal-backdrop');
+            const panel = document.getElementById('modal-panel');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                panel.classList.remove('opacity-0', 'translate-y-4');
+            });
+        };
+
+        window.closeProjectModal = function() {
+            const modal = document.getElementById('project-modal');
+            const backdrop = document.getElementById('modal-backdrop');
+            const panel = document.getElementById('modal-panel');
+            backdrop.classList.add('opacity-0');
+            panel.classList.add('opacity-0', 'translate-y-4');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }, 280);
+        };
+
+        document.getElementById('modal-prev-btn').addEventListener('click', () => {
+            const allWorks = getAllWorks();
+            if (!allWorks.length) return;
+            const prev = (currentModalIndex - 1 + allWorks.length) % allWorks.length;
+            openProjectModal(prev);
+        });
+
+        document.getElementById('modal-next-btn').addEventListener('click', () => {
+            const allWorks = getAllWorks();
+            if (!allWorks.length) return;
+            const next = (currentModalIndex + 1) % allWorks.length;
+            openProjectModal(next);
+        });
+
+        // =========================================================================
+        // 6. SECRET TRIGGER ("ARSIP.KARYA") & PASSWORD GATE ("210906")
+        // =========================================================================
+        document.getElementById('secret-trigger').addEventListener('click', () => {
+            const passModal = document.getElementById('password-modal');
+            const input = document.getElementById('secret-pass-input');
+            const err = document.getElementById('pass-error');
+            err.classList.add('hidden');
+            input.value = '';
+            passModal.classList.remove('hidden');
+            passModal.classList.add('flex');
+            setTimeout(() => input.focus(), 100);
+        });
+
+        window.closePasswordModal = function() {
+            const passModal = document.getElementById('password-modal');
+            passModal.classList.add('hidden');
+            passModal.classList.remove('flex');
+        };
+
+        document.getElementById('password-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = document.getElementById('secret-pass-input').value.trim();
+            if (val === '210906') {
+                closePasswordModal();
+                openAdminModal();
+            } else {
+                document.getElementById('pass-error').classList.remove('hidden');
+            }
+        });
+
+        // =========================================================================
+        // 7. ADMIN PANEL: CLOUD UPLOAD, DELETE & SETTINGS
+        // =========================================================================
+        window.openAdminModal = function() {
+            const adminModal = document.getElementById('admin-modal');
+            adminModal.classList.remove('hidden');
+            adminModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            renderCloudManageList();
+        };
+
+        window.closeAdminModal = function() {
+            const adminModal = document.getElementById('admin-modal');
+            adminModal.classList.add('hidden');
+            adminModal.classList.remove('flex');
+            document.body.style.overflow = '';
+        };
+
+        window.switchAdminTab = function(tab) {
+            const uploadForm = document.getElementById('upload-work-form');
+            const manageTab = document.getElementById('admin-tab-manage');
+            const configForm = document.getElementById('site-config-form');
+
+            const btnUpload = document.getElementById('tab-btn-upload');
+            const btnManage = document.getElementById('tab-btn-manage');
+            const btnConfig = document.getElementById('tab-btn-config');
+
+            [uploadForm, manageTab, configForm].forEach(el => el.classList.add('hidden'));
+            [btnUpload, btnManage, btnConfig].forEach(btn => {
+                btn.classList.remove('border-zinc-900', 'dark:border-champagne', 'text-zinc-900', 'dark:text-ivory');
+                btn.classList.add('border-transparent', 'text-zinc-500', 'dark:text-muted');
+            });
+
+            if (tab === 'upload') {
+                uploadForm.classList.remove('hidden');
+                btnUpload.classList.add('border-zinc-900', 'dark:border-champagne', 'text-zinc-900', 'dark:text-ivory');
+            } else if (tab === 'manage') {
+                manageTab.classList.remove('hidden');
+                btnManage.classList.add('border-zinc-900', 'dark:border-champagne', 'text-zinc-900', 'dark:text-ivory');
+                renderCloudManageList();
+            } else if (tab === 'config') {
+                configForm.classList.remove('hidden');
+                btnConfig.classList.add('border-zinc-900', 'dark:border-champagne', 'text-zinc-900', 'dark:text-ivory');
+            }
+        };
+
+        function showAdminToast(message, isError = false) {
+            const toast = document.getElementById('admin-toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden', 'bg-emerald-500/10', 'text-emerald-600', 'dark:text-emerald-400', 'border-emerald-500/20', 'bg-rose-500/10', 'text-rose-600', 'dark:text-rose-400', 'border-rose-500/20');
+            if (isError) {
+                toast.classList.add('bg-rose-500/10', 'text-rose-600', 'dark:text-rose-400', 'border-rose-500/20');
+            } else {
+                toast.classList.add('bg-emerald-500/10', 'text-emerald-600', 'dark:text-emerald-400', 'border-emerald-500/20');
+            }
+            setTimeout(() => toast.classList.add('hidden'), 4000);
+        }
+
+        document.getElementById('upload-work-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!compressedImagesBase64.length) {
+                showAdminToast('Silakan pilih minimal 1 gambar karya terlebih dahulu.', true);
+                return;
+            }
+            if (!db || !currentUser) {
+                showAdminToast('Koneksi Cloud belum siap. Pastikan internet aktif dan aturan Firestore sudah diaktifkan.', true);
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-work-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Menyimpan ke Cloud...';
+
+            const catVal = document.getElementById('work-category').value;
+            const catLabels = {
+                logo: 'Logo & Identitas',
+                packaging: 'Kemasan',
+                social: 'Konten & Kampanye'
+            };
+
+            const newWork = {
+                title: document.getElementById('work-title').value.trim(),
+                category: catVal,
+                categoryLabel: catLabels[catVal] || 'Desain',
+                year: document.getElementById('work-year').value.trim(),
+                client: document.getElementById('work-client').value.trim(),
+                deliverables: document.getElementById('work-deliverables').value.trim(),
+                story: document.getElementById('work-story').value.trim(),
+                image: compressedImagesBase64[0],
+                images: [...compressedImagesBase64],
+                colors: [
+                    document.getElementById('color-1').value,
+                    document.getElementById('color-2').value,
+                    document.getElementById('color-3').value
+                ],
+                createdAt: Date.now()
+            };
+
+            try {
+                const worksRef = collection(db, 'artifacts', appId, 'public', 'data', 'portfolio_works');
+                await addDoc(worksRef, newWork);
+
+                e.target.reset();
+                document.getElementById('work-year').value = '2026';
+                clearSelectedImages();
+                showAdminToast('Karya berhasil diupload dan tersimpan online di Cloud!');
+            } catch (err) {
+                console.error(err);
+                showAdminToast('Gagal menyimpan ke Cloud. Cek aturan Firestore atau ukuran total foto.', true);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Simpan ke Cloud Online';
+            }
+        });
+
+        function renderCloudManageList() {
+            const listEl = document.getElementById('cloud-works-list');
+            const badgeEl = document.getElementById('cloud-count-badge');
+            if (badgeEl) badgeEl.textContent = cloudWorks.length;
+            if (!listEl) return;
+
+            if (cloudWorks.length === 0) {
+                listEl.innerHTML = `<p class="py-8 text-center text-xs text-zinc-500 dark:text-muted">Belum ada karya yang tersimpan di Cloud.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = cloudWorks.map(item => {
+                const imgs = getWorkImages(item);
+                return `
+                    <div class="py-3.5 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <img src="${imgs[0] || ''}" alt="${escapeHtml(item.title)}" class="w-12 h-12 rounded-xl object-cover bg-zinc-100 dark:bg-obsidian shrink-0">
+                            <div class="min-w-0">
+                                <h4 class="text-xs sm:text-sm font-medium text-zinc-900 dark:text-ivory truncate">${escapeHtml(item.title)}</h4>
+                                <p class="text-[11px] text-zinc-500 dark:text-muted truncate">${escapeHtml(item.client)} &bull; ${imgs.length} Foto</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="deleteCloudWork('${item.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500 hover:text-white text-xs transition-colors shrink-0">
+                            Hapus
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.deleteCloudWork = async function(docId) {
+            if (!db || !currentUser) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'portfolio_works', docId));
+                showAdminToast('Karya berhasil dihapus dari Cloud.');
+            } catch (err) {
+                showAdminToast('Gagal menghapus karya.', true);
+            }
+        };
+
+        document.getElementById('site-config-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!db || !currentUser) {
+                showAdminToast('Koneksi Cloud belum siap.', true);
+                return;
+            }
+
+            const updatedCfg = {
+                brand: document.getElementById('cfg-brand').value.trim() || 'ARSIP.KARYA',
+                location: document.getElementById('cfg-location').value.trim() || 'Serang, Indonesia',
+                hero: document.getElementById('cfg-hero').value.trim() || 'Katalog Karya & Identitas Visual.',
+                themeMode: document.getElementById('cfg-theme-mode').value
+            };
+
+            try {
+                const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'site_settings', 'main');
+                await setDoc(configRef, updatedCfg, { merge: true });
+                siteConfig = { ...siteConfig, ...updatedCfg };
+                applySiteConfigToUI();
+                applyTheme();
+                showAdminToast('Pengaturan website berhasil disimpan ke Cloud!');
+            } catch (err) {
+                showAdminToast('Gagal menyimpan pengaturan.', true);
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            const projModal = document.getElementById('project-modal');
+            if (!projModal.classList.contains('hidden')) {
+                if (e.key === 'Escape') closeProjectModal();
+                if (e.key === 'ArrowLeft') window.changeSlide(-1);
+                if (e.key === 'ArrowRight') window.changeSlide(1);
+            }
+            if (e.key === 'Escape') {
+                closePasswordModal();
+                closeAdminModal();
+            }
+        });
+
+        // Initialize app
+        renderPortfolio();
+        initCloud();
+    </script>
+</body>
+</html>
